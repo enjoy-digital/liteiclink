@@ -10,6 +10,7 @@ converted to Verilog for each family, PLL and main options (catches elaboration 
 """
 
 import unittest
+import warnings
 
 from migen import *
 from migen.fhdl.specials  import Instance
@@ -150,6 +151,19 @@ class TestSerDesXilinx(unittest.TestCase):
             for name, (pll, refclk_freq, linerate, kwargs) in CONFIGS.items():
                 with self.subTest(family=family, config=name):
                     self.check(family, pll, refclk_freq, linerate, **kwargs)
+
+    def test_rx_buffer_clock_aligner_no_bool_inversion(self):
+        # With the RX buffer, the comma alignment enables depend on clock_aligner (a Python bool):
+        # ~ on a bool is deprecated since Python 3.12.
+        for family in FAMILIES:
+            for clock_aligner in [True, False]:
+                with self.subTest(family=family, clock_aligner=clock_aligner), warnings.catch_warnings():
+                    warnings.simplefilter("error", DeprecationWarning)
+                    self.elaborate(family, "cpll", 125e6, 2.5e9,
+                        tx_buffer_enable = True,
+                        rx_buffer_enable = True,
+                        clock_aligner    = clock_aligner,
+                    )
 
     def test_external_clks(self):
         # tx_clk/rx_clk provided by the user (requires TX/RX buffers): transceiver must not generate
