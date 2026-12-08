@@ -739,8 +739,8 @@ class GTX(LiteXModule):
             o_RXBYTEREALIGN    = Open(),
             o_RXCOMMADET       = Open(),
             i_RXCOMMADETEN     = 1,
-            i_RXMCOMMAALIGNEN  = (~clock_aligner & self.rx_align & (rx_prbs_config == 0b00)) if rx_buffer_enable else 0,
-            i_RXPCOMMAALIGNEN  = (~clock_aligner & self.rx_align & (rx_prbs_config == 0b00)) if rx_buffer_enable else 0,
+            i_RXMCOMMAALIGNEN  = ((not clock_aligner) & self.rx_align & (rx_prbs_config == 0b00)) if rx_buffer_enable else 0,
+            i_RXPCOMMAALIGNEN  = ((not clock_aligner) & self.rx_align & (rx_prbs_config == 0b00)) if rx_buffer_enable else 0,
 
             # Receive Ports - RX Channel Bonding Ports.
             o_RXCHANBONDSEQ    = Open(),
